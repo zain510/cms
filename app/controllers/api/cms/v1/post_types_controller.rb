@@ -18,12 +18,12 @@ module Api
         
           # Apply free-text search if the `query` parameter is present
           search_query = params[:query].to_s.strip
-          posts = @post_type.the_posts
+          posts = @post_type.the_posts.distinct
           categories = @post_type.categories.no_empty
           post_tags = @post_type.post_tags
         
-          if params[:category_id].present?
-            category = categories.find_by(id: params[:category_id])
+          if params[:category_slug].present?
+            category = categories.find_by(slug: params[:category_slug])
             posts = category.posts if category.present?
           end
         
@@ -38,7 +38,7 @@ module Api
             posts = posts.where(id: all_post_ids)
           end
         
-          posts = posts.paginate(page: params[:page], per_page: params[:per_page] || current_site.front_per_page).eager_load(:metas)
+          posts = posts.published.paginate(page: params[:page], per_page: params[:per_page] || current_site.front_per_page).eager_load(:metas)
           categories = categories.eager_load(:metas).decorate
           post_tags = post_tags.eager_load(:metas)
         
